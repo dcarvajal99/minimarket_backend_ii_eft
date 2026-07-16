@@ -85,8 +85,8 @@
                     }
                 ],
                 "responses": {
-                    "404": {
-                        "description": "Usuario no encontrado"
+                    "401": {
+                        "description": "No autenticado"
                     },
                     "200": {
                         "description": "Usuario encontrado",
@@ -98,8 +98,8 @@
                             }
                         }
                     },
-                    "401": {
-                        "description": "No autenticado"
+                    "404": {
+                        "description": "Usuario no encontrado"
                     }
                 }
             },
@@ -134,8 +134,8 @@
                     "required": true
                 },
                 "responses": {
-                    "404": {
-                        "description": "Usuario no encontrado"
+                    "401": {
+                        "description": "No autenticado"
                     },
                     "200": {
                         "description": "Usuario actualizado correctamente",
@@ -147,8 +147,8 @@
                             }
                         }
                     },
-                    "401": {
-                        "description": "No autenticado"
+                    "404": {
+                        "description": "Usuario no encontrado"
                     }
                 }
             },
@@ -173,14 +173,14 @@
                     }
                 ],
                 "responses": {
-                    "404": {
-                        "description": "Usuario no encontrado"
+                    "401": {
+                        "description": "No autenticado"
                     },
                     "204": {
                         "description": "Usuario eliminado (sin contenido)"
                     },
-                    "401": {
-                        "description": "No autenticado"
+                    "404": {
+                        "description": "Usuario no encontrado"
                     }
                 }
             }
@@ -207,9 +207,6 @@
                     }
                 ],
                 "responses": {
-                    "404": {
-                        "description": "Producto no encontrado"
-                    },
                     "401": {
                         "description": "No autenticado"
                     },
@@ -222,6 +219,9 @@
                                 }
                             }
                         }
+                    },
+                    "404": {
+                        "description": "Producto no encontrado"
                     }
                 }
             },
@@ -256,6 +256,9 @@
                     "required": true
                 },
                 "responses": {
+                    "401": {
+                        "description": "No autenticado"
+                    },
                     "404": {
                         "description": "Producto no encontrado"
                     },
@@ -268,9 +271,6 @@
                                 }
                             }
                         }
-                    },
-                    "401": {
-                        "description": "No autenticado"
                     }
                 }
             },
@@ -295,14 +295,14 @@
                     }
                 ],
                 "responses": {
-                    "404": {
-                        "description": "Producto no encontrado"
-                    },
                     "401": {
                         "description": "No autenticado"
                     },
                     "204": {
                         "description": "Producto eliminado (sin contenido)"
+                    },
+                    "404": {
+                        "description": "Producto no encontrado"
                     }
                 }
             }
@@ -329,6 +329,12 @@
                     }
                 ],
                 "responses": {
+                    "401": {
+                        "description": "No autenticado"
+                    },
+                    "404": {
+                        "description": "Movimiento no encontrado"
+                    },
                     "200": {
                         "description": "Movimiento encontrado",
                         "content": {
@@ -338,12 +344,6 @@
                                 }
                             }
                         }
-                    },
-                    "404": {
-                        "description": "Movimiento no encontrado"
-                    },
-                    "401": {
-                        "description": "No autenticado"
                     }
                 }
             },
@@ -378,6 +378,12 @@
                     "required": true
                 },
                 "responses": {
+                    "401": {
+                        "description": "No autenticado"
+                    },
+                    "404": {
+                        "description": "Movimiento no encontrado"
+                    },
                     "200": {
                         "description": "Movimiento actualizado correctamente",
                         "content": {
@@ -387,12 +393,6 @@
                                 }
                             }
                         }
-                    },
-                    "404": {
-                        "description": "Movimiento no encontrado"
-                    },
-                    "401": {
-                        "description": "No autenticado"
                     }
                 }
             },
@@ -417,14 +417,14 @@
                     }
                 ],
                 "responses": {
-                    "204": {
-                        "description": "Movimiento eliminado (sin contenido)"
+                    "401": {
+                        "description": "No autenticado"
                     },
                     "404": {
                         "description": "Movimiento no encontrado"
                     },
-                    "401": {
-                        "description": "No autenticado"
+                    "204": {
+                        "description": "Movimiento eliminado (sin contenido)"
                     }
                 }
             }
@@ -451,6 +451,12 @@
                     }
                 ],
                 "responses": {
+                    "401": {
+                        "description": "No autenticado"
+                    },
+                    "404": {
+                        "description": "Detalle de venta no encontrado"
+                    },
                     "200": {
                         "description": "Detalle de venta encontrado",
                         "content": {
@@ -460,12 +466,6 @@
                                 }
                             }
                         }
-                    },
-                    "404": {
-                        "description": "Detalle de venta no encontrado"
-                    },
-                    "401": {
-                        "description": "No autenticado"
                     }
                 }
             },
@@ -500,8 +500,8 @@
                     "required": true
                 },
                 "responses": {
-                    "404": {
-                        "description": "Detalle de venta no encontrado"
+                    "401": {
+                        "description": "No autenticado"
                     },
                     "200": {
                         "description": "Detalle de venta actualizado correctamente",
@@ -513,8 +513,8 @@
                             }
                         }
                     },
-                    "401": {
-                        "description": "No autenticado"
+                    "404": {
+                        "description": "Detalle de venta no encontrado"
                     }
                 }
             },
@@ -539,14 +539,14 @@
                     }
                 ],
                 "responses": {
-                    "404": {
-                        "description": "Detalle de venta no encontrado"
-                    },
                     "401": {
                         "description": "No autenticado"
                     },
                     "204": {
                         "description": "Detalle de venta eliminado (sin contenido)"
+                    },
+                    "404": {
+                        "description": "Detalle de venta no encontrado"
                     }
                 }
             }
@@ -573,9 +573,6 @@
                     }
                 ],
                 "responses": {
-                    "401": {
-                        "description": "No autenticado"
-                    },
                     "200": {
                         "description": "Categoria encontrada",
                         "content": {
@@ -585,6 +582,9 @@
                                 }
                             }
                         }
+                    },
+                    "401": {
+                        "description": "No autenticado"
                     },
                     "404": {
                         "description": "Categoria no encontrada"
@@ -622,6 +622,12 @@
                     "required": true
                 },
                 "responses": {
+                    "401": {
+                        "description": "No autenticado"
+                    },
+                    "404": {
+                        "description": "Categoria no encontrada"
+                    },
                     "200": {
                         "description": "Categoria actualizada correctamente",
                         "content": {
@@ -631,12 +637,6 @@
                                 }
                             }
                         }
-                    },
-                    "401": {
-                        "description": "No autenticado"
-                    },
-                    "404": {
-                        "description": "Categoria no encontrada"
                     }
                 }
             },
@@ -664,11 +664,11 @@
                     "401": {
                         "description": "No autenticado"
                     },
-                    "204": {
-                        "description": "Categoria eliminada (sin contenido)"
-                    },
                     "404": {
                         "description": "Categoria no encontrada"
+                    },
+                    "204": {
+                        "description": "Categoria eliminada (sin contenido)"
                     }
                 }
             }
@@ -695,6 +695,9 @@
                     }
                 ],
                 "responses": {
+                    "401": {
+                        "description": "No autenticado"
+                    },
                     "200": {
                         "description": "Item del carrito encontrado",
                         "content": {
@@ -707,9 +710,6 @@
                     },
                     "404": {
                         "description": "Item del carrito no encontrado"
-                    },
-                    "401": {
-                        "description": "No autenticado"
                     }
                 }
             },
@@ -744,6 +744,9 @@
                     "required": true
                 },
                 "responses": {
+                    "401": {
+                        "description": "No autenticado"
+                    },
                     "200": {
                         "description": "Item del carrito actualizado correctamente",
                         "content": {
@@ -756,9 +759,6 @@
                     },
                     "404": {
                         "description": "Item del carrito no encontrado"
-                    },
-                    "401": {
-                        "description": "No autenticado"
                     }
                 }
             },
@@ -783,11 +783,11 @@
                     }
                 ],
                 "responses": {
-                    "404": {
-                        "description": "Item del carrito no encontrado"
-                    },
                     "401": {
                         "description": "No autenticado"
+                    },
+                    "404": {
+                        "description": "Item del carrito no encontrado"
                     },
                     "204": {
                         "description": "Item del carrito eliminado (sin contenido)"
@@ -804,6 +804,9 @@
                 "description": "Obtiene la lista completa de las ventas registradas en MiniMarket Plus.",
                 "operationId": "listarVentas",
                 "responses": {
+                    "401": {
+                        "description": "No autenticado"
+                    },
                     "200": {
                         "description": "Lista de ventas obtenida correctamente",
                         "content": {
@@ -813,9 +816,6 @@
                                 }
                             }
                         }
-                    },
-                    "401": {
-                        "description": "No autenticado"
                     }
                 }
             },
@@ -874,6 +874,9 @@
                 "description": "Obtiene la lista completa de usuarios registrados en MiniMarket Plus, cada uno con sus enlaces HATEOAS.",
                 "operationId": "listarUsuarios",
                 "responses": {
+                    "401": {
+                        "description": "No autenticado"
+                    },
                     "200": {
                         "description": "Lista de usuarios obtenida correctamente",
                         "content": {
@@ -883,9 +886,6 @@
                                 }
                             }
                         }
-                    },
-                    "401": {
-                        "description": "No autenticado"
                     }
                 }
             },
@@ -947,6 +947,9 @@
                 "description": "Obtiene la lista completa de productos del catalogo, cada uno con sus enlaces HATEOAS.",
                 "operationId": "listarProductos",
                 "responses": {
+                    "401": {
+                        "description": "No autenticado"
+                    },
                     "200": {
                         "description": "Lista de productos obtenida correctamente",
                         "content": {
@@ -956,9 +959,6 @@
                                 }
                             }
                         }
-                    },
-                    "401": {
-                        "description": "No autenticado"
                     }
                 }
             },
@@ -994,6 +994,9 @@
                     "required": true
                 },
                 "responses": {
+                    "401": {
+                        "description": "No autenticado"
+                    },
                     "200": {
                         "description": "Producto creado correctamente",
                         "content": {
@@ -1003,9 +1006,6 @@
                                 }
                             }
                         }
-                    },
-                    "401": {
-                        "description": "No autenticado"
                     }
                 }
             }
@@ -1019,6 +1019,9 @@
                 "description": "Obtiene la lista completa de movimientos de inventario registrados en MiniMarket Plus, cada uno con sus enlaces HATEOAS.",
                 "operationId": "listarMovimientosDeInventario",
                 "responses": {
+                    "401": {
+                        "description": "No autenticado"
+                    },
                     "200": {
                         "description": "Lista de movimientos obtenida correctamente",
                         "content": {
@@ -1028,9 +1031,6 @@
                                 }
                             }
                         }
-                    },
-                    "401": {
-                        "description": "No autenticado"
                     }
                 }
             },
@@ -1091,6 +1091,9 @@
                 "description": "Obtiene todas las lineas de detalle registradas en las ventas de MiniMarket Plus.",
                 "operationId": "listarDetalleVentas",
                 "responses": {
+                    "401": {
+                        "description": "No autenticado"
+                    },
                     "200": {
                         "description": "Lista de detalles de venta obtenida correctamente",
                         "content": {
@@ -1100,9 +1103,6 @@
                                 }
                             }
                         }
-                    },
-                    "401": {
-                        "description": "No autenticado"
                     }
                 }
             },
@@ -1140,6 +1140,9 @@
                     "required": true
                 },
                 "responses": {
+                    "401": {
+                        "description": "No autenticado"
+                    },
                     "200": {
                         "description": "Detalle de venta registrado correctamente",
                         "content": {
@@ -1149,9 +1152,6 @@
                                 }
                             }
                         }
-                    },
-                    "401": {
-                        "description": "No autenticado"
                     }
                 }
             }
@@ -1165,6 +1165,9 @@
                 "description": "Obtiene la lista completa de categorias que agrupan los productos de MiniMarket Plus.",
                 "operationId": "listarCategorias",
                 "responses": {
+                    "401": {
+                        "description": "No autenticado"
+                    },
                     "200": {
                         "description": "Lista de categorias obtenida correctamente",
                         "content": {
@@ -1174,9 +1177,6 @@
                                 }
                             }
                         }
-                    },
-                    "401": {
-                        "description": "No autenticado"
                     }
                 }
             },
@@ -1207,6 +1207,9 @@
                     "required": true
                 },
                 "responses": {
+                    "401": {
+                        "description": "No autenticado"
+                    },
                     "200": {
                         "description": "Categoria creada correctamente",
                         "content": {
@@ -1216,9 +1219,6 @@
                                 }
                             }
                         }
-                    },
-                    "401": {
-                        "description": "No autenticado"
                     }
                 }
             }
@@ -1232,6 +1232,9 @@
                 "description": "Obtiene todos los items del carrito de compras de MiniMarket Plus, cada uno con sus enlaces HATEOAS.",
                 "operationId": "listarCarrito",
                 "responses": {
+                    "401": {
+                        "description": "No autenticado"
+                    },
                     "200": {
                         "description": "Lista de items del carrito obtenida correctamente",
                         "content": {
@@ -1241,9 +1244,6 @@
                                 }
                             }
                         }
-                    },
-                    "401": {
-                        "description": "No autenticado"
                     }
                 }
             },
@@ -1280,6 +1280,9 @@
                     "required": true
                 },
                 "responses": {
+                    "401": {
+                        "description": "No autenticado"
+                    },
                     "200": {
                         "description": "Producto agregado al carrito correctamente",
                         "content": {
@@ -1289,9 +1292,6 @@
                                 }
                             }
                         }
-                    },
-                    "401": {
-                        "description": "No autenticado"
                     }
                 }
             }
@@ -1392,11 +1392,11 @@
                             }
                         }
                     },
-                    "404": {
-                        "description": "Venta no encontrada"
-                    },
                     "401": {
                         "description": "No autenticado"
+                    },
+                    "404": {
+                        "description": "Venta no encontrada"
                     }
                 }
             }
@@ -1426,6 +1426,9 @@
                     "404": {
                         "description": "Producto o categoria no encontrada"
                     },
+                    "401": {
+                        "description": "No autenticado"
+                    },
                     "200": {
                         "description": "Categoria del producto encontrada",
                         "content": {
@@ -1435,9 +1438,6 @@
                                 }
                             }
                         }
-                    },
-                    "401": {
-                        "description": "No autenticado"
                     }
                 }
             }
