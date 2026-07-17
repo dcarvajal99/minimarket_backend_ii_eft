@@ -1,29 +1,37 @@
 package com.minimarket.controller;
 
+import com.minimarket.dto.DetalleVentaDTO;
 import com.minimarket.entity.DetalleVenta;
 import com.minimarket.entity.Producto;
 import com.minimarket.entity.Venta;
+import com.minimarket.mapper.DetalleVentaMapper;
 import com.minimarket.service.DetalleVentaService;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.mock.web.MockHttpServletRequest;
+import org.springframework.web.context.request.RequestContextHolder;
+import org.springframework.web.context.request.ServletRequestAttributes;
 
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
 /**
- * Pruebas unitarias del controlador de detalle de ventas. Se simula
- * DetalleVentaService con Mockito y se invocan directamente los metodos del
- * controlador para cubrir el CRUD y ambas ramas de los if (encontrado / no
- * encontrado).
+ * Pruebas unitarias del controlador de detalle de ventas (recurso simple, sin
+ * HATEOAS). Se simula DetalleVentaService con Mockito (devuelve entidades) y se
+ * instancia de verdad el DetalleVentaMapper que se pasa al constructor. El
+ * controlador convierte a DTO internamente. El POST devuelve 201 Created; en
+ * @BeforeEach se monta un contexto de request para construir el Location. Se
+ * cubre el CRUD y ambas ramas de los if (encontrado / no encontrado).
  */
 @ExtendWith(MockitoExtension.class)
 class DetalleVentaControllerTest {
@@ -31,104 +39,125 @@ class DetalleVentaControllerTest {
     @Mock
     private DetalleVentaService detalleVentaService;
 
-    @InjectMocks
     private DetalleVentaController detalleVentaController;
 
-    private DetalleVenta detalle;
+    private DetalleVenta detalleVenta;
+    private DetalleVentaDTO detalleVentaDTO;
 
     @BeforeEach
     void setUp() {
+        RequestContextHolder.setRequestAttributes(
+                new ServletRequestAttributes(new MockHttpServletRequest()));
+
+        detalleVentaController = new DetalleVentaController(
+                detalleVentaService, new DetalleVentaMapper());
+
         Venta venta = new Venta();
         venta.setId(1L);
         Producto producto = new Producto();
         producto.setId(1L);
-        producto.setNombre("Agua Mineral 1L");
+        producto.setNombre("Leche 1L");
 
-        detalle = new DetalleVenta();
-        detalle.setId(1L);
-        detalle.setVenta(venta);
-        detalle.setProducto(producto);
-        detalle.setCantidad(2);
-        detalle.setPrecio(890.0);
+        detalleVenta = new DetalleVenta();
+        detalleVenta.setId(1L);
+        detalleVenta.setCantidad(2);
+        detalleVenta.setPrecio(890.0);
+        detalleVenta.setVenta(venta);
+        detalleVenta.setProducto(producto);
+
+        detalleVentaDTO = new DetalleVentaDTO();
+        detalleVentaDTO.setVentaId(1L);
+        detalleVentaDTO.setProductoId(1L);
+        detalleVentaDTO.setCantidad(2);
+        detalleVentaDTO.setPrecio(890.0);
+    }
+
+    @AfterEach
+    void tearDown() {
+        RequestContextHolder.resetRequestAttributes();
     }
 
     @Test
-    @DisplayName("listarDetalleVentas devuelve la lista entregada por el service")
+    @DisplayName("listarDetalleVentas devuelve la lista de DTOs entregada por el service")
     void listarDetalleVentas_devuelveLista() {
-        when(detalleVentaService.findAll()).thenReturn(List.of(detalle));
+        when(detalleVentaService.findAll()).thenReturn(List.of(detalleVenta));
 
-        List<DetalleVenta> resultado = detalleVentaController.listarDetalleVentas();
+        List<DetalleVentaDTO> resultado = detalleVentaController.listarDetalleVentas();
 
         assertEquals(1, resultado.size());
-        assertEquals(1L, resultado.get(0).getId());
+        assertEquals(2, resultado.get(0).getCantidad());
         verify(detalleVentaService).findAll();
     }
 
     @Test
-    @DisplayName("obtenerDetalleVentaPorId devuelve 200 OK con el detalle cuando existe")
+    @DisplayName("obtenerDetalleVentaPorId devuelve 200 OK con el DTO cuando existe")
     void obtenerDetalleVentaPorId_existente_devuelveOk() {
-        when(detalleVentaService.findById(1L)).thenReturn(detalle);
+        when(detalleVentaService.findById(1L)).thenReturn(detalleVenta);
 
-        ResponseEntity<DetalleVenta> respuesta = detalleVentaController.obtenerDetalleVentaPorId(1L);
+        ResponseEntity<DetalleVentaDTO> respuesta = detalleVentaController.obtenerDetalleVentaPorId(1L);
 
         assertEquals(HttpStatus.OK, respuesta.getStatusCode());
-        assertEquals(detalle, respuesta.getBody());
+        assertNotNull(respuesta.getBody());
+        assertEquals(890.0, respuesta.getBody().getPrecio());
     }
 
     @Test
-    @DisplayName("obtenerDetalleVentaPorId devuelve 404 cuando el detalle no existe")
+    @DisplayName("obtenerDetalleVentaPorId devuelve 404 cuando no existe")
     void obtenerDetalleVentaPorId_inexistente_devuelve404() {
         when(detalleVentaService.findById(99L)).thenReturn(null);
 
-        ResponseEntity<DetalleVenta> respuesta = detalleVentaController.obtenerDetalleVentaPorId(99L);
+        ResponseEntity<DetalleVentaDTO> respuesta = detalleVentaController.obtenerDetalleVentaPorId(99L);
 
         assertEquals(HttpStatus.NOT_FOUND, respuesta.getStatusCode());
         assertNull(respuesta.getBody());
     }
 
     @Test
-    @DisplayName("guardarDetalleVenta delega en el service y devuelve el detalle registrado")
-    void guardarDetalleVenta_delega() {
-        when(detalleVentaService.save(detalle)).thenReturn(detalle);
+    @DisplayName("guardarDetalleVenta devuelve 201 Created con el DTO creado y Location")
+    void guardarDetalleVenta_devuelve201() {
+        when(detalleVentaService.save(any(DetalleVenta.class))).thenReturn(detalleVenta);
 
-        DetalleVenta resultado = detalleVentaController.guardarDetalleVenta(detalle);
+        ResponseEntity<DetalleVentaDTO> respuesta = detalleVentaController.guardarDetalleVenta(detalleVentaDTO);
 
-        assertEquals(detalle, resultado);
-        verify(detalleVentaService).save(detalle);
+        assertEquals(HttpStatus.CREATED, respuesta.getStatusCode());
+        assertEquals(201, respuesta.getStatusCode().value());
+        assertNotNull(respuesta.getBody());
+        assertEquals(2, respuesta.getBody().getCantidad());
+        assertNotNull(respuesta.getHeaders().getLocation());
+        verify(detalleVentaService).save(any(DetalleVenta.class));
     }
 
     @Test
-    @DisplayName("actualizarDetalleVenta devuelve 200 OK cuando el detalle existe")
+    @DisplayName("actualizarDetalleVenta devuelve 200 OK cuando existe")
     void actualizarDetalleVenta_existente_devuelveOk() {
-        DetalleVenta cambios = new DetalleVenta();
-        cambios.setCantidad(5);
-        when(detalleVentaService.findById(1L)).thenReturn(detalle);
-        when(detalleVentaService.save(cambios)).thenReturn(cambios);
+        when(detalleVentaService.findById(1L)).thenReturn(detalleVenta);
+        when(detalleVentaService.save(any(DetalleVenta.class))).thenReturn(detalleVenta);
 
-        ResponseEntity<DetalleVenta> respuesta = detalleVentaController.actualizarDetalleVenta(1L, cambios);
+        ResponseEntity<DetalleVentaDTO> respuesta =
+                detalleVentaController.actualizarDetalleVenta(1L, detalleVentaDTO);
 
         assertEquals(HttpStatus.OK, respuesta.getStatusCode());
-        assertEquals(1L, cambios.getId()); // el controlador fija el id en el cuerpo
-        assertEquals(cambios, respuesta.getBody());
-        verify(detalleVentaService).save(cambios);
+        assertNotNull(respuesta.getBody());
+        assertEquals(890.0, respuesta.getBody().getPrecio());
+        verify(detalleVentaService).save(any(DetalleVenta.class));
     }
 
     @Test
-    @DisplayName("actualizarDetalleVenta devuelve 404 cuando el detalle no existe")
+    @DisplayName("actualizarDetalleVenta devuelve 404 cuando no existe")
     void actualizarDetalleVenta_inexistente_devuelve404() {
-        DetalleVenta cambios = new DetalleVenta();
         when(detalleVentaService.findById(99L)).thenReturn(null);
 
-        ResponseEntity<DetalleVenta> respuesta = detalleVentaController.actualizarDetalleVenta(99L, cambios);
+        ResponseEntity<DetalleVentaDTO> respuesta =
+                detalleVentaController.actualizarDetalleVenta(99L, detalleVentaDTO);
 
         assertEquals(HttpStatus.NOT_FOUND, respuesta.getStatusCode());
         verify(detalleVentaService, never()).save(any(DetalleVenta.class));
     }
 
     @Test
-    @DisplayName("eliminarDetalleVenta devuelve 204 y elimina cuando el detalle existe")
+    @DisplayName("eliminarDetalleVenta devuelve 204 y elimina cuando existe")
     void eliminarDetalleVenta_existente_devuelve204() {
-        when(detalleVentaService.findById(1L)).thenReturn(detalle);
+        when(detalleVentaService.findById(1L)).thenReturn(detalleVenta);
 
         ResponseEntity<Void> respuesta = detalleVentaController.eliminarDetalleVenta(1L);
 
@@ -137,7 +166,7 @@ class DetalleVentaControllerTest {
     }
 
     @Test
-    @DisplayName("eliminarDetalleVenta devuelve 404 y no elimina cuando el detalle no existe")
+    @DisplayName("eliminarDetalleVenta devuelve 404 y no elimina cuando no existe")
     void eliminarDetalleVenta_inexistente_devuelve404() {
         when(detalleVentaService.findById(99L)).thenReturn(null);
 

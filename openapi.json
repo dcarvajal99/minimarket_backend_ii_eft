@@ -69,7 +69,7 @@
                     "Usuarios"
                 ],
                 "summary": "Obtener usuario por ID",
-                "description": "Devuelve la informacion detallada de un usuario de MiniMarket Plus segun su identificador, con enlaces HATEOAS a si mismo y a la coleccion.",
+                "description": "Devuelve un usuario segun su identificador, en formato HAL, con enlaces HATEOAS a si mismo y a la coleccion. La contrasena nunca se expone.",
                 "operationId": "obtenerUsuarioPorId",
                 "parameters": [
                     {
@@ -91,9 +91,9 @@
                     "200": {
                         "description": "Usuario encontrado",
                         "content": {
-                            "application/json": {
+                            "application/hal+json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/Usuario"
+                                    "$ref": "#/components/schemas/UsuarioDTO"
                                 }
                             }
                         }
@@ -101,14 +101,19 @@
                     "404": {
                         "description": "Usuario no encontrado"
                     }
-                }
+                },
+                "security": [
+                    {
+                        "autenticacionBearer": []
+                    }
+                ]
             },
             "put": {
                 "tags": [
                     "Usuarios"
                 ],
                 "summary": "Actualizar usuario",
-                "description": "Actualiza los datos de un usuario existente de MiniMarket Plus identificado por su ID. Devuelve el usuario actualizado con sus enlaces HATEOAS.",
+                "description": "Actualiza los datos de un usuario existente identificado por su ID. Los datos se validan desde el origen.",
                 "operationId": "actualizarUsuario",
                 "parameters": [
                     {
@@ -127,7 +132,7 @@
                     "content": {
                         "application/json": {
                             "schema": {
-                                "$ref": "#/components/schemas/Usuario"
+                                "$ref": "#/components/schemas/UsuarioDTO"
                             }
                         }
                     },
@@ -137,12 +142,15 @@
                     "401": {
                         "description": "No autenticado"
                     },
+                    "400": {
+                        "description": "Datos de entrada invalidos"
+                    },
                     "200": {
                         "description": "Usuario actualizado correctamente",
                         "content": {
-                            "application/json": {
+                            "application/hal+json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/Usuario"
+                                    "$ref": "#/components/schemas/UsuarioDTO"
                                 }
                             }
                         }
@@ -150,14 +158,19 @@
                     "404": {
                         "description": "Usuario no encontrado"
                     }
-                }
+                },
+                "security": [
+                    {
+                        "autenticacionBearer": []
+                    }
+                ]
             },
             "delete": {
                 "tags": [
                     "Usuarios"
                 ],
                 "summary": "Eliminar usuario",
-                "description": "Elimina un usuario de MiniMarket Plus por su identificador.",
+                "description": "Elimina un usuario del sistema por su identificador.",
                 "operationId": "eliminarUsuario",
                 "parameters": [
                     {
@@ -182,7 +195,12 @@
                     "404": {
                         "description": "Usuario no encontrado"
                     }
-                }
+                },
+                "security": [
+                    {
+                        "autenticacionBearer": []
+                    }
+                ]
             }
         },
         "/api/productos/{id}": {
@@ -191,7 +209,7 @@
                     "Productos"
                 ],
                 "summary": "Obtener producto por ID",
-                "description": "Devuelve la informacion detallada de un producto segun su identificador, con enlaces HATEOAS a si mismo, a la coleccion y a su categoria.",
+                "description": "Devuelve un producto segun su identificador, en formato HAL, con enlaces HATEOAS a si mismo, a la coleccion y a su categoria.",
                 "operationId": "obtenerProductoPorId",
                 "parameters": [
                     {
@@ -210,27 +228,32 @@
                     "401": {
                         "description": "No autenticado"
                     },
+                    "404": {
+                        "description": "Producto no encontrado"
+                    },
                     "200": {
                         "description": "Producto encontrado",
                         "content": {
-                            "application/json": {
+                            "application/hal+json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/Producto"
+                                    "$ref": "#/components/schemas/ProductoDTO"
                                 }
                             }
                         }
-                    },
-                    "404": {
-                        "description": "Producto no encontrado"
                     }
-                }
+                },
+                "security": [
+                    {
+                        "autenticacionBearer": []
+                    }
+                ]
             },
             "put": {
                 "tags": [
                     "Productos"
                 ],
                 "summary": "Actualizar producto",
-                "description": "Actualiza los datos de un producto existente identificado por su ID.",
+                "description": "Actualiza los datos de un producto existente identificado por su ID. Los datos se validan desde el origen.",
                 "operationId": "actualizarProducto",
                 "parameters": [
                     {
@@ -249,7 +272,7 @@
                     "content": {
                         "application/json": {
                             "schema": {
-                                "$ref": "#/components/schemas/Producto"
+                                "$ref": "#/components/schemas/ProductoDTO"
                             }
                         }
                     },
@@ -259,20 +282,28 @@
                     "401": {
                         "description": "No autenticado"
                     },
+                    "400": {
+                        "description": "Datos de entrada invalidos"
+                    },
                     "404": {
                         "description": "Producto no encontrado"
                     },
                     "200": {
                         "description": "Producto actualizado correctamente",
                         "content": {
-                            "application/json": {
+                            "application/hal+json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/Producto"
+                                    "$ref": "#/components/schemas/ProductoDTO"
                                 }
                             }
                         }
                     }
-                }
+                },
+                "security": [
+                    {
+                        "autenticacionBearer": []
+                    }
+                ]
             },
             "delete": {
                 "tags": [
@@ -304,7 +335,12 @@
                     "404": {
                         "description": "Producto no encontrado"
                     }
-                }
+                },
+                "security": [
+                    {
+                        "autenticacionBearer": []
+                    }
+                ]
             }
         },
         "/api/inventario/{id}": {
@@ -313,7 +349,7 @@
                     "Inventario"
                 ],
                 "summary": "Obtener movimiento por ID",
-                "description": "Devuelve la informacion detallada de un movimiento de inventario segun su identificador, con enlaces HATEOAS a si mismo, a la coleccion y al producto asociado.",
+                "description": "Devuelve un movimiento de inventario segun su identificador, en formato HAL, con enlaces HATEOAS a si mismo, a la coleccion y al producto asociado.",
                 "operationId": "obtenerMovimientoPorId",
                 "parameters": [
                     {
@@ -338,21 +374,26 @@
                     "200": {
                         "description": "Movimiento encontrado",
                         "content": {
-                            "application/json": {
+                            "application/hal+json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/Inventario"
+                                    "$ref": "#/components/schemas/InventarioDTO"
                                 }
                             }
                         }
                     }
-                }
+                },
+                "security": [
+                    {
+                        "autenticacionBearer": []
+                    }
+                ]
             },
             "put": {
                 "tags": [
                     "Inventario"
                 ],
                 "summary": "Actualizar movimiento de inventario",
-                "description": "Actualiza los datos de un movimiento de inventario existente identificado por su ID. Devuelve el movimiento actualizado con sus enlaces HATEOAS.",
+                "description": "Actualiza un movimiento de inventario existente identificado por su ID. Los datos se validan desde el origen.",
                 "operationId": "actualizarMovimiento",
                 "parameters": [
                     {
@@ -371,7 +412,7 @@
                     "content": {
                         "application/json": {
                             "schema": {
-                                "$ref": "#/components/schemas/Inventario"
+                                "$ref": "#/components/schemas/InventarioDTO"
                             }
                         }
                     },
@@ -381,20 +422,28 @@
                     "401": {
                         "description": "No autenticado"
                     },
-                    "404": {
-                        "description": "Movimiento no encontrado"
-                    },
                     "200": {
                         "description": "Movimiento actualizado correctamente",
                         "content": {
-                            "application/json": {
+                            "application/hal+json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/Inventario"
+                                    "$ref": "#/components/schemas/InventarioDTO"
                                 }
                             }
                         }
+                    },
+                    "404": {
+                        "description": "Movimiento no encontrado"
+                    },
+                    "400": {
+                        "description": "Datos de entrada invalidos"
                     }
-                }
+                },
+                "security": [
+                    {
+                        "autenticacionBearer": []
+                    }
+                ]
             },
             "delete": {
                 "tags": [
@@ -426,7 +475,12 @@
                     "204": {
                         "description": "Movimiento eliminado (sin contenido)"
                     }
-                }
+                },
+                "security": [
+                    {
+                        "autenticacionBearer": []
+                    }
+                ]
             }
         },
         "/api/detalle-ventas/{id}": {
@@ -462,19 +516,24 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/DetalleVenta"
+                                    "$ref": "#/components/schemas/DetalleVentaDTO"
                                 }
                             }
                         }
                     }
-                }
+                },
+                "security": [
+                    {
+                        "autenticacionBearer": []
+                    }
+                ]
             },
             "put": {
                 "tags": [
                     "Detalle de ventas"
                 ],
                 "summary": "Actualizar detalle de venta",
-                "description": "Actualiza los datos de una linea de detalle de venta existente identificada por su ID.",
+                "description": "Actualiza los datos de una linea de detalle de venta existente identificada por su ID. Los datos se validan desde el origen.",
                 "operationId": "actualizarDetalleVenta",
                 "parameters": [
                     {
@@ -493,7 +552,7 @@
                     "content": {
                         "application/json": {
                             "schema": {
-                                "$ref": "#/components/schemas/DetalleVenta"
+                                "$ref": "#/components/schemas/DetalleVentaDTO"
                             }
                         }
                     },
@@ -503,20 +562,28 @@
                     "401": {
                         "description": "No autenticado"
                     },
+                    "400": {
+                        "description": "Datos de entrada invalidos"
+                    },
+                    "404": {
+                        "description": "Detalle de venta no encontrado"
+                    },
                     "200": {
                         "description": "Detalle de venta actualizado correctamente",
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/DetalleVenta"
+                                    "$ref": "#/components/schemas/DetalleVentaDTO"
                                 }
                             }
                         }
-                    },
-                    "404": {
-                        "description": "Detalle de venta no encontrado"
                     }
-                }
+                },
+                "security": [
+                    {
+                        "autenticacionBearer": []
+                    }
+                ]
             },
             "delete": {
                 "tags": [
@@ -548,7 +615,12 @@
                     "404": {
                         "description": "Detalle de venta no encontrado"
                     }
-                }
+                },
+                "security": [
+                    {
+                        "autenticacionBearer": []
+                    }
+                ]
             }
         },
         "/api/categorias/{id}": {
@@ -573,30 +645,35 @@
                     }
                 ],
                 "responses": {
+                    "401": {
+                        "description": "No autenticado"
+                    },
                     "200": {
                         "description": "Categoria encontrada",
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/Categoria"
+                                    "$ref": "#/components/schemas/CategoriaDTO"
                                 }
                             }
                         }
                     },
-                    "401": {
-                        "description": "No autenticado"
-                    },
                     "404": {
                         "description": "Categoria no encontrada"
                     }
-                }
+                },
+                "security": [
+                    {
+                        "autenticacionBearer": []
+                    }
+                ]
             },
             "put": {
                 "tags": [
                     "Categorias"
                 ],
                 "summary": "Actualizar categoria",
-                "description": "Actualiza los datos de una categoria existente identificada por su ID.",
+                "description": "Actualiza los datos de una categoria existente identificada por su ID. Los datos se validan desde el origen.",
                 "operationId": "actualizarCategoria",
                 "parameters": [
                     {
@@ -615,7 +692,7 @@
                     "content": {
                         "application/json": {
                             "schema": {
-                                "$ref": "#/components/schemas/Categoria"
+                                "$ref": "#/components/schemas/CategoriaDTO"
                             }
                         }
                     },
@@ -625,6 +702,9 @@
                     "401": {
                         "description": "No autenticado"
                     },
+                    "400": {
+                        "description": "Datos de entrada invalidos"
+                    },
                     "404": {
                         "description": "Categoria no encontrada"
                     },
@@ -633,12 +713,17 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/Categoria"
+                                    "$ref": "#/components/schemas/CategoriaDTO"
                                 }
                             }
                         }
                     }
-                }
+                },
+                "security": [
+                    {
+                        "autenticacionBearer": []
+                    }
+                ]
             },
             "delete": {
                 "tags": [
@@ -670,7 +755,12 @@
                     "204": {
                         "description": "Categoria eliminada (sin contenido)"
                     }
-                }
+                },
+                "security": [
+                    {
+                        "autenticacionBearer": []
+                    }
+                ]
             }
         },
         "/api/carrito/{id}": {
@@ -679,7 +769,7 @@
                     "Carrito"
                 ],
                 "summary": "Obtener item del carrito por ID",
-                "description": "Devuelve la informacion detallada de un item del carrito segun su identificador, con enlaces HATEOAS a si mismo, a la coleccion y a su producto.",
+                "description": "Devuelve un item del carrito segun su identificador, en formato HAL, con enlaces HATEOAS a si mismo, a la coleccion y a su producto.",
                 "operationId": "obtenerCarritoPorId",
                 "parameters": [
                     {
@@ -698,27 +788,32 @@
                     "401": {
                         "description": "No autenticado"
                     },
+                    "404": {
+                        "description": "Item del carrito no encontrado"
+                    },
                     "200": {
                         "description": "Item del carrito encontrado",
                         "content": {
-                            "application/json": {
+                            "application/hal+json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/Carrito"
+                                    "$ref": "#/components/schemas/CarritoDTO"
                                 }
                             }
                         }
-                    },
-                    "404": {
-                        "description": "Item del carrito no encontrado"
                     }
-                }
+                },
+                "security": [
+                    {
+                        "autenticacionBearer": []
+                    }
+                ]
             },
             "put": {
                 "tags": [
                     "Carrito"
                 ],
                 "summary": "Actualizar item del carrito",
-                "description": "Actualiza los datos de un item existente del carrito identificado por su ID. Devuelve el item actualizado con sus enlaces HATEOAS.",
+                "description": "Actualiza un item existente del carrito identificado por su ID. Los datos se validan desde el origen.",
                 "operationId": "actualizarCarrito",
                 "parameters": [
                     {
@@ -737,7 +832,7 @@
                     "content": {
                         "application/json": {
                             "schema": {
-                                "$ref": "#/components/schemas/Carrito"
+                                "$ref": "#/components/schemas/CarritoDTO"
                             }
                         }
                     },
@@ -747,20 +842,28 @@
                     "401": {
                         "description": "No autenticado"
                     },
-                    "200": {
-                        "description": "Item del carrito actualizado correctamente",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/Carrito"
-                                }
-                            }
-                        }
+                    "400": {
+                        "description": "Datos de entrada invalidos"
                     },
                     "404": {
                         "description": "Item del carrito no encontrado"
+                    },
+                    "200": {
+                        "description": "Item del carrito actualizado correctamente",
+                        "content": {
+                            "application/hal+json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/CarritoDTO"
+                                }
+                            }
+                        }
                     }
-                }
+                },
+                "security": [
+                    {
+                        "autenticacionBearer": []
+                    }
+                ]
             },
             "delete": {
                 "tags": [
@@ -792,7 +895,12 @@
                     "204": {
                         "description": "Item del carrito eliminado (sin contenido)"
                     }
-                }
+                },
+                "security": [
+                    {
+                        "autenticacionBearer": []
+                    }
+                ]
             }
         },
         "/api/ventas": {
@@ -812,34 +920,37 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/Venta"
+                                    "$ref": "#/components/schemas/VentaDTO"
                                 }
                             }
                         }
                     }
-                }
+                },
+                "security": [
+                    {
+                        "autenticacionBearer": []
+                    }
+                ]
             },
             "post": {
                 "tags": [
                     "Ventas"
                 ],
                 "summary": "Registrar venta",
-                "description": "Registra una nueva venta en MiniMarket Plus. Requiere un usuario existente.",
+                "description": "Registra una nueva venta en MiniMarket Plus. Requiere un usuario existente. Los datos se validan desde el origen (Bean Validation). Devuelve 201 Created con la cabecera Location apuntando al recurso creado.",
                 "operationId": "guardarVenta",
                 "requestBody": {
                     "description": "Datos de la venta a registrar",
                     "content": {
                         "application/json": {
                             "schema": {
-                                "$ref": "#/components/schemas/Venta"
+                                "$ref": "#/components/schemas/VentaDTO"
                             },
                             "examples": {
                                 "Venta nueva": {
                                     "description": "Venta nueva",
                                     "value": {
-                                        "usuario": {
-                                            "id": 1
-                                        },
+                                        "usuarioId": 1,
                                         "fecha": "2026-07-06T15:45:00.000+00:00"
                                     }
                                 }
@@ -852,17 +963,25 @@
                     "401": {
                         "description": "No autenticado"
                     },
-                    "200": {
+                    "400": {
+                        "description": "Datos de entrada invalidos"
+                    },
+                    "201": {
                         "description": "Venta registrada correctamente",
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/Venta"
+                                    "$ref": "#/components/schemas/VentaDTO"
                                 }
                             }
                         }
                     }
-                }
+                },
+                "security": [
+                    {
+                        "autenticacionBearer": []
+                    }
+                ]
             }
         },
         "/api/usuarios": {
@@ -871,7 +990,7 @@
                     "Usuarios"
                 ],
                 "summary": "Listar usuarios",
-                "description": "Obtiene la lista completa de usuarios registrados en MiniMarket Plus, cada uno con sus enlaces HATEOAS.",
+                "description": "Obtiene la lista completa de usuarios en formato HAL, cada uno con sus enlaces HATEOAS. La contrasena nunca se expone.",
                 "operationId": "listarUsuarios",
                 "responses": {
                     "401": {
@@ -880,40 +999,40 @@
                     "200": {
                         "description": "Lista de usuarios obtenida correctamente",
                         "content": {
-                            "application/json": {
+                            "application/hal+json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/Usuario"
+                                    "$ref": "#/components/schemas/UsuarioDTO"
                                 }
                             }
                         }
                     }
-                }
+                },
+                "security": [
+                    {
+                        "autenticacionBearer": []
+                    }
+                ]
             },
             "post": {
                 "tags": [
                     "Usuarios"
                 ],
                 "summary": "Crear usuario",
-                "description": "Registra un nuevo usuario en MiniMarket Plus con sus roles de acceso. Devuelve el usuario creado con sus enlaces HATEOAS.",
+                "description": "Registra un nuevo usuario. La contrasena se cifra con BCrypt y nunca se expone. Los datos se validan desde el origen. Devuelve 201 Created con Location.",
                 "operationId": "guardarUsuario",
                 "requestBody": {
                     "description": "Datos del usuario a crear",
                     "content": {
                         "application/json": {
                             "schema": {
-                                "$ref": "#/components/schemas/Usuario"
+                                "$ref": "#/components/schemas/UsuarioDTO"
                             },
                             "examples": {
                                 "Usuario nuevo": {
                                     "description": "Usuario nuevo",
                                     "value": {
                                         "username": "cajero1",
-                                        "password": "clave123",
-                                        "roles": [
-                                            {
-                                                "id": 1
-                                            }
-                                        ]
+                                        "password": "clave123"
                                     }
                                 }
                             }
@@ -925,17 +1044,25 @@
                     "401": {
                         "description": "No autenticado"
                     },
-                    "200": {
+                    "400": {
+                        "description": "Datos de entrada invalidos"
+                    },
+                    "201": {
                         "description": "Usuario creado correctamente",
                         "content": {
-                            "application/json": {
+                            "application/hal+json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/Usuario"
+                                    "$ref": "#/components/schemas/UsuarioDTO"
                                 }
                             }
                         }
                     }
-                }
+                },
+                "security": [
+                    {
+                        "autenticacionBearer": []
+                    }
+                ]
             }
         },
         "/api/productos": {
@@ -944,7 +1071,7 @@
                     "Productos"
                 ],
                 "summary": "Listar productos",
-                "description": "Obtiene la lista completa de productos del catalogo, cada uno con sus enlaces HATEOAS.",
+                "description": "Obtiene la lista completa de productos del catalogo en formato HAL, cada uno con sus enlaces HATEOAS.",
                 "operationId": "listarProductos",
                 "responses": {
                     "401": {
@@ -953,28 +1080,33 @@
                     "200": {
                         "description": "Lista de productos obtenida correctamente",
                         "content": {
-                            "application/json": {
+                            "application/hal+json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/Producto"
+                                    "$ref": "#/components/schemas/ProductoDTO"
                                 }
                             }
                         }
                     }
-                }
+                },
+                "security": [
+                    {
+                        "autenticacionBearer": []
+                    }
+                ]
             },
             "post": {
                 "tags": [
                     "Productos"
                 ],
                 "summary": "Crear producto",
-                "description": "Registra un nuevo producto en el catalogo. Requiere una categoria existente. Devuelve el producto creado con sus enlaces HATEOAS.",
+                "description": "Registra un nuevo producto en el catalogo. Los datos se validan desde el origen (Bean Validation). Devuelve 201 Created con la cabecera Location y el recurso creado en formato HAL.",
                 "operationId": "guardarProducto",
                 "requestBody": {
                     "description": "Datos del producto a crear",
                     "content": {
                         "application/json": {
                             "schema": {
-                                "$ref": "#/components/schemas/Producto"
+                                "$ref": "#/components/schemas/ProductoDTO"
                             },
                             "examples": {
                                 "Producto nuevo": {
@@ -983,9 +1115,7 @@
                                         "nombre": "Leche 1L",
                                         "precio": 1200.0,
                                         "stock": 30,
-                                        "categoria": {
-                                            "id": 1
-                                        }
+                                        "categoriaId": 1
                                     }
                                 }
                             }
@@ -997,17 +1127,25 @@
                     "401": {
                         "description": "No autenticado"
                     },
-                    "200": {
+                    "201": {
                         "description": "Producto creado correctamente",
                         "content": {
-                            "application/json": {
+                            "application/hal+json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/Producto"
+                                    "$ref": "#/components/schemas/ProductoDTO"
                                 }
                             }
                         }
+                    },
+                    "400": {
+                        "description": "Datos de entrada invalidos"
                     }
-                }
+                },
+                "security": [
+                    {
+                        "autenticacionBearer": []
+                    }
+                ]
             }
         },
         "/api/inventario": {
@@ -1016,7 +1154,7 @@
                     "Inventario"
                 ],
                 "summary": "Listar movimientos de inventario",
-                "description": "Obtiene la lista completa de movimientos de inventario registrados en MiniMarket Plus, cada uno con sus enlaces HATEOAS.",
+                "description": "Obtiene la lista completa de movimientos de inventario en formato HAL, cada uno con sus enlaces HATEOAS.",
                 "operationId": "listarMovimientosDeInventario",
                 "responses": {
                     "401": {
@@ -1025,36 +1163,39 @@
                     "200": {
                         "description": "Lista de movimientos obtenida correctamente",
                         "content": {
-                            "application/json": {
+                            "application/hal+json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/Inventario"
+                                    "$ref": "#/components/schemas/InventarioDTO"
                                 }
                             }
                         }
                     }
-                }
+                },
+                "security": [
+                    {
+                        "autenticacionBearer": []
+                    }
+                ]
             },
             "post": {
                 "tags": [
                     "Inventario"
                 ],
                 "summary": "Registrar movimiento de inventario",
-                "description": "Registra un nuevo movimiento de inventario (entrada o salida de stock) para un producto existente. Devuelve el movimiento creado con sus enlaces HATEOAS.",
+                "description": "Registra un nuevo movimiento de inventario (entrada o salida) para un producto existente. Los datos se validan desde el origen. Devuelve 201 Created con Location.",
                 "operationId": "registrarMovimiento",
                 "requestBody": {
                     "description": "Datos del movimiento de inventario a registrar",
                     "content": {
                         "application/json": {
                             "schema": {
-                                "$ref": "#/components/schemas/Inventario"
+                                "$ref": "#/components/schemas/InventarioDTO"
                             },
                             "examples": {
                                 "Movimiento nuevo": {
                                     "description": "Movimiento nuevo",
                                     "value": {
-                                        "producto": {
-                                            "id": 1
-                                        },
+                                        "productoId": 1,
                                         "cantidad": 20,
                                         "tipoMovimiento": "Entrada",
                                         "fechaMovimiento": "2026-07-06T15:30:00.000+00:00"
@@ -1066,20 +1207,28 @@
                     "required": true
                 },
                 "responses": {
-                    "200": {
+                    "401": {
+                        "description": "No autenticado"
+                    },
+                    "400": {
+                        "description": "Datos de entrada invalidos"
+                    },
+                    "201": {
                         "description": "Movimiento registrado correctamente",
                         "content": {
-                            "application/json": {
+                            "application/hal+json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/Inventario"
+                                    "$ref": "#/components/schemas/InventarioDTO"
                                 }
                             }
                         }
-                    },
-                    "401": {
-                        "description": "No autenticado"
                     }
-                }
+                },
+                "security": [
+                    {
+                        "autenticacionBearer": []
+                    }
+                ]
             }
         },
         "/api/detalle-ventas": {
@@ -1099,37 +1248,38 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/DetalleVenta"
+                                    "$ref": "#/components/schemas/DetalleVentaDTO"
                                 }
                             }
                         }
                     }
-                }
+                },
+                "security": [
+                    {
+                        "autenticacionBearer": []
+                    }
+                ]
             },
             "post": {
                 "tags": [
                     "Detalle de ventas"
                 ],
                 "summary": "Registrar detalle de venta",
-                "description": "Registra una nueva linea de detalle asociada a una venta y un producto existentes.",
+                "description": "Registra una nueva linea de detalle asociada a una venta y un producto existentes. Los datos se validan desde el origen (Bean Validation). Devuelve 201 Created con la cabecera Location apuntando al recurso creado.",
                 "operationId": "guardarDetalleVenta",
                 "requestBody": {
                     "description": "Datos del detalle de venta a registrar",
                     "content": {
                         "application/json": {
                             "schema": {
-                                "$ref": "#/components/schemas/DetalleVenta"
+                                "$ref": "#/components/schemas/DetalleVentaDTO"
                             },
                             "examples": {
                                 "Detalle de venta nuevo": {
                                     "description": "Detalle de venta nuevo",
                                     "value": {
-                                        "venta": {
-                                            "id": 1
-                                        },
-                                        "producto": {
-                                            "id": 1
-                                        },
+                                        "ventaId": 1,
+                                        "productoId": 1,
                                         "cantidad": 2,
                                         "precio": 890.0
                                     }
@@ -1143,17 +1293,25 @@
                     "401": {
                         "description": "No autenticado"
                     },
-                    "200": {
+                    "400": {
+                        "description": "Datos de entrada invalidos"
+                    },
+                    "201": {
                         "description": "Detalle de venta registrado correctamente",
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/DetalleVenta"
+                                    "$ref": "#/components/schemas/DetalleVentaDTO"
                                 }
                             }
                         }
                     }
-                }
+                },
+                "security": [
+                    {
+                        "autenticacionBearer": []
+                    }
+                ]
             }
         },
         "/api/categorias": {
@@ -1173,26 +1331,31 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/Categoria"
+                                    "$ref": "#/components/schemas/CategoriaDTO"
                                 }
                             }
                         }
                     }
-                }
+                },
+                "security": [
+                    {
+                        "autenticacionBearer": []
+                    }
+                ]
             },
             "post": {
                 "tags": [
                     "Categorias"
                 ],
                 "summary": "Crear categoria",
-                "description": "Registra una nueva categoria para agrupar los productos del catalogo de MiniMarket Plus.",
+                "description": "Registra una nueva categoria para agrupar los productos del catalogo de MiniMarket Plus. Los datos se validan desde el origen (Bean Validation). Devuelve 201 Created con la cabecera Location apuntando al recurso creado.",
                 "operationId": "guardarCategoria",
                 "requestBody": {
                     "description": "Datos de la categoria a crear",
                     "content": {
                         "application/json": {
                             "schema": {
-                                "$ref": "#/components/schemas/Categoria"
+                                "$ref": "#/components/schemas/CategoriaDTO"
                             },
                             "examples": {
                                 "Categoria nueva": {
@@ -1210,17 +1373,25 @@
                     "401": {
                         "description": "No autenticado"
                     },
-                    "200": {
+                    "400": {
+                        "description": "Datos de entrada invalidos"
+                    },
+                    "201": {
                         "description": "Categoria creada correctamente",
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/Categoria"
+                                    "$ref": "#/components/schemas/CategoriaDTO"
                                 }
                             }
                         }
                     }
-                }
+                },
+                "security": [
+                    {
+                        "autenticacionBearer": []
+                    }
+                ]
             }
         },
         "/api/carrito": {
@@ -1229,7 +1400,7 @@
                     "Carrito"
                 ],
                 "summary": "Listar carrito",
-                "description": "Obtiene todos los items del carrito de compras de MiniMarket Plus, cada uno con sus enlaces HATEOAS.",
+                "description": "Obtiene la lista completa de items del carrito en formato HAL, cada uno con sus enlaces HATEOAS.",
                 "operationId": "listarCarrito",
                 "responses": {
                     "401": {
@@ -1238,39 +1409,40 @@
                     "200": {
                         "description": "Lista de items del carrito obtenida correctamente",
                         "content": {
-                            "application/json": {
+                            "application/hal+json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/Carrito"
+                                    "$ref": "#/components/schemas/CarritoDTO"
                                 }
                             }
                         }
                     }
-                }
+                },
+                "security": [
+                    {
+                        "autenticacionBearer": []
+                    }
+                ]
             },
             "post": {
                 "tags": [
                     "Carrito"
                 ],
                 "summary": "Agregar producto al carrito",
-                "description": "Agrega un producto con su cantidad al carrito de compras de un usuario en MiniMarket Plus. Devuelve el item creado con sus enlaces HATEOAS.",
+                "description": "Agrega un producto con su cantidad al carrito de un usuario. Los datos se validan desde el origen. Devuelve 201 Created con Location.",
                 "operationId": "agregarProductoAlCarrito",
                 "requestBody": {
                     "description": "Datos del producto a agregar al carrito",
                     "content": {
                         "application/json": {
                             "schema": {
-                                "$ref": "#/components/schemas/Carrito"
+                                "$ref": "#/components/schemas/CarritoDTO"
                             },
                             "examples": {
                                 "Item de carrito nuevo": {
                                     "description": "Item de carrito nuevo",
                                     "value": {
-                                        "usuario": {
-                                            "id": 1
-                                        },
-                                        "producto": {
-                                            "id": 1
-                                        },
+                                        "usuarioId": 4,
+                                        "productoId": 1,
                                         "cantidad": 3
                                     }
                                 }
@@ -1283,17 +1455,25 @@
                     "401": {
                         "description": "No autenticado"
                     },
-                    "200": {
+                    "400": {
+                        "description": "Datos de entrada invalidos"
+                    },
+                    "201": {
                         "description": "Producto agregado al carrito correctamente",
                         "content": {
-                            "application/json": {
+                            "application/hal+json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/Carrito"
+                                    "$ref": "#/components/schemas/CarritoDTO"
                                 }
                             }
                         }
                     }
-                }
+                },
+                "security": [
+                    {
+                        "autenticacionBearer": []
+                    }
+                ]
             }
         },
         "/api/auth/login": {
@@ -1382,23 +1562,28 @@
                     }
                 ],
                 "responses": {
-                    "200": {
-                        "description": "Venta encontrada",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/Venta"
-                                }
-                            }
-                        }
-                    },
                     "401": {
                         "description": "No autenticado"
                     },
                     "404": {
                         "description": "Venta no encontrada"
+                    },
+                    "200": {
+                        "description": "Venta encontrada",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/VentaDTO"
+                                }
+                            }
+                        }
                     }
-                }
+                },
+                "security": [
+                    {
+                        "autenticacionBearer": []
+                    }
+                ]
             }
         },
         "/api/productos/{id}/categoria": {
@@ -1407,7 +1592,7 @@
                     "Productos"
                 ],
                 "summary": "Obtener la categoria de un producto",
-                "description": "Devuelve la categoria asociada a un producto, expuesta como subrecurso navegable con enlaces HATEOAS (desafio HATEOAS de la Semana 8).",
+                "description": "Devuelve la categoria asociada a un producto, expuesta como subrecurso navegable en formato HAL con enlaces HATEOAS (self, producto, productos).",
                 "operationId": "obtenerCategoriaDelProducto",
                 "parameters": [
                     {
@@ -1432,43 +1617,25 @@
                     "200": {
                         "description": "Categoria del producto encontrada",
                         "content": {
-                            "application/json": {
+                            "application/hal+json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/Categoria"
+                                    "$ref": "#/components/schemas/CategoriaDTO"
                                 }
                             }
                         }
                     }
-                }
+                },
+                "security": [
+                    {
+                        "autenticacionBearer": []
+                    }
+                ]
             }
         }
     },
     "components": {
         "schemas": {
-            "Rol": {
-                "required": [
-                    "nombre"
-                ],
-                "type": "object",
-                "properties": {
-                    "id": {
-                        "type": "integer",
-                        "description": "Identificador unico del rol.",
-                        "format": "int64",
-                        "readOnly": true,
-                        "example": 1
-                    },
-                    "nombre": {
-                        "maxLength": 50,
-                        "minLength": 0,
-                        "type": "string",
-                        "description": "Nombre del rol segun convencion de Spring Security.",
-                        "example": "ROLE_ADMIN"
-                    }
-                },
-                "description": "Rol de autorizacion que agrupa permisos de acceso (RBAC)."
-            },
-            "Usuario": {
+            "UsuarioDTO": {
                 "required": [
                     "password",
                     "username"
@@ -1477,7 +1644,7 @@
                 "properties": {
                     "id": {
                         "type": "integer",
-                        "description": "Identificador unico del usuario.",
+                        "description": "Identificador del usuario.",
                         "format": "int64",
                         "readOnly": true,
                         "example": 1
@@ -1486,52 +1653,36 @@
                         "maxLength": 50,
                         "minLength": 0,
                         "type": "string",
-                        "description": "Nombre de usuario unico para autenticarse.",
-                        "example": "admin"
+                        "description": "Nombre de usuario unico.",
+                        "example": "cajero1"
                     },
                     "password": {
                         "type": "string",
-                        "description": "Contrasena del usuario (se almacena cifrada con BCrypt). Solo escritura.",
+                        "description": "Contrasena (se almacena cifrada con BCrypt; solo escritura).",
                         "writeOnly": true,
-                        "example": "admin123"
+                        "example": "clave123"
                     },
                     "roles": {
                         "uniqueItems": true,
                         "type": "array",
-                        "description": "Roles asignados al usuario (por ejemplo ROLE_ADMIN).",
+                        "description": "Nombres de los roles del usuario (solo lectura).",
+                        "readOnly": true,
+                        "example": [
+                            "ROLE_CAJERO"
+                        ],
                         "items": {
-                            "$ref": "#/components/schemas/Rol"
+                            "type": "string",
+                            "description": "Nombres de los roles del usuario (solo lectura).",
+                            "readOnly": true,
+                            "example": "[\"ROLE_CAJERO\"]"
                         }
                     }
                 },
-                "description": "Usuario del sistema con sus credenciales y roles de acceso."
+                "description": "Contrato de API de un usuario del sistema."
             },
-            "Categoria": {
+            "ProductoDTO": {
                 "required": [
-                    "nombre"
-                ],
-                "type": "object",
-                "properties": {
-                    "id": {
-                        "type": "integer",
-                        "description": "Identificador unico de la categoria.",
-                        "format": "int64",
-                        "readOnly": true,
-                        "example": 1
-                    },
-                    "nombre": {
-                        "maxLength": 60,
-                        "minLength": 0,
-                        "type": "string",
-                        "description": "Nombre unico de la categoria.",
-                        "example": "Bebidas"
-                    }
-                },
-                "description": "Categoria que agrupa productos del catalogo (por ejemplo Bebidas o Abarrotes)."
-            },
-            "Producto": {
-                "required": [
-                    "categoria",
+                    "categoriaId",
                     "nombre",
                     "precio",
                     "stock"
@@ -1549,75 +1700,89 @@
                         "maxLength": 100,
                         "minLength": 0,
                         "type": "string",
-                        "description": "Nombre comercial del producto.",
-                        "example": "Agua Mineral 1L"
+                        "description": "Nombre del producto.",
+                        "example": "Leche 1L"
                     },
                     "precio": {
                         "type": "number",
-                        "description": "Precio de venta unitario en pesos chilenos.",
+                        "description": "Precio del producto en pesos.",
                         "format": "double",
-                        "example": 890.0
+                        "example": 1200.0
                     },
                     "stock": {
                         "type": "integer",
-                        "description": "Cantidad disponible en stock.",
+                        "description": "Unidades disponibles en stock.",
                         "format": "int32",
-                        "example": 50
+                        "example": 30
                     },
-                    "categoria": {
-                        "$ref": "#/components/schemas/Categoria"
+                    "categoriaId": {
+                        "type": "integer",
+                        "description": "Identificador de la categoria a la que pertenece el producto.",
+                        "format": "int64",
+                        "example": 1
+                    },
+                    "categoriaNombre": {
+                        "type": "string",
+                        "description": "Nombre de la categoria (solo lectura, informativo).",
+                        "readOnly": true,
+                        "example": "Bebidas"
                     }
                 },
-                "description": "Producto disponible en el catalogo de MiniMarket Plus."
+                "description": "Contrato de API de un producto del catalogo de MiniMarket Plus."
             },
-            "Inventario": {
+            "InventarioDTO": {
                 "required": [
                     "cantidad",
-                    "fechaMovimiento",
-                    "producto",
+                    "productoId",
                     "tipoMovimiento"
                 ],
                 "type": "object",
                 "properties": {
                     "id": {
                         "type": "integer",
-                        "description": "Identificador unico del movimiento de inventario.",
+                        "description": "Identificador del movimiento.",
                         "format": "int64",
                         "readOnly": true,
                         "example": 1
                     },
-                    "producto": {
-                        "$ref": "#/components/schemas/Producto"
+                    "productoId": {
+                        "type": "integer",
+                        "description": "Identificador del producto afectado por el movimiento.",
+                        "format": "int64",
+                        "example": 1
+                    },
+                    "productoNombre": {
+                        "type": "string",
+                        "description": "Nombre del producto (solo lectura).",
+                        "readOnly": true,
+                        "example": "Agua Mineral 1L"
                     },
                     "cantidad": {
                         "type": "integer",
                         "description": "Cantidad de unidades del movimiento.",
                         "format": "int32",
-                        "example": 20
+                        "example": 10
                     },
                     "tipoMovimiento": {
                         "type": "string",
-                        "description": "Tipo de movimiento: Entrada (reabastecimiento) o Salida (consumo).",
-                        "example": "Entrada",
-                        "enum": [
-                            "Entrada",
-                            "Salida"
-                        ]
+                        "description": "Tipo de movimiento: Entrada o Salida.",
+                        "example": "Entrada"
                     },
                     "fechaMovimiento": {
                         "type": "string",
-                        "description": "Fecha y hora en que se registro el movimiento.",
+                        "description": "Fecha del movimiento.",
                         "format": "date-time",
-                        "example": "2026-07-06T15:30:00Z"
+                        "example": "2026-07-16T12:00:00Z"
                     }
                 },
-                "description": "Movimiento de inventario (entrada o salida de stock) asociado a un producto."
+                "description": "Contrato de API de un movimiento de inventario (entrada/salida de stock)."
             },
-            "DetalleVenta": {
+            "DetalleVentaDTO": {
                 "required": [
                     "cantidad",
                     "precio",
-                    "producto"
+                    "productoId",
+                    "ventaId"
                 ],
                 "type": "object",
                 "properties": {
@@ -1628,8 +1793,17 @@
                         "readOnly": true,
                         "example": 1
                     },
-                    "producto": {
-                        "$ref": "#/components/schemas/Producto"
+                    "ventaId": {
+                        "type": "integer",
+                        "description": "Identificador de la venta a la que pertenece el detalle.",
+                        "format": "int64",
+                        "example": 1
+                    },
+                    "productoId": {
+                        "type": "integer",
+                        "description": "Identificador del producto vendido en esta linea.",
+                        "format": "int64",
+                        "example": 1
                     },
                     "cantidad": {
                         "type": "integer",
@@ -1644,42 +1818,77 @@
                         "example": 890.0
                     }
                 },
-                "description": "Linea de detalle de una venta: producto, cantidad y precio unitario aplicado."
+                "description": "Contrato de API de una linea de detalle de una venta."
             },
-            "Carrito": {
+            "CategoriaDTO": {
                 "required": [
-                    "cantidad",
-                    "producto",
-                    "usuario"
+                    "nombre"
                 ],
                 "type": "object",
                 "properties": {
                     "id": {
                         "type": "integer",
-                        "description": "Identificador unico del item del carrito.",
+                        "description": "Identificador unico de la categoria.",
                         "format": "int64",
                         "readOnly": true,
                         "example": 1
                     },
-                    "usuario": {
-                        "$ref": "#/components/schemas/Usuario"
+                    "nombre": {
+                        "maxLength": 60,
+                        "minLength": 0,
+                        "type": "string",
+                        "description": "Nombre de la categoria.",
+                        "example": "Bebidas"
+                    }
+                },
+                "description": "Contrato de API de una categoria de productos."
+            },
+            "CarritoDTO": {
+                "required": [
+                    "cantidad",
+                    "productoId",
+                    "usuarioId"
+                ],
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "description": "Identificador del item del carrito.",
+                        "format": "int64",
+                        "readOnly": true,
+                        "example": 1
                     },
-                    "producto": {
-                        "$ref": "#/components/schemas/Producto"
+                    "usuarioId": {
+                        "type": "integer",
+                        "description": "Identificador del usuario dueno del carrito.",
+                        "format": "int64",
+                        "example": 4
+                    },
+                    "productoId": {
+                        "type": "integer",
+                        "description": "Identificador del producto agregado al carrito.",
+                        "format": "int64",
+                        "example": 1
+                    },
+                    "productoNombre": {
+                        "type": "string",
+                        "description": "Nombre del producto (solo lectura).",
+                        "readOnly": true,
+                        "example": "Agua Mineral 1L"
                     },
                     "cantidad": {
                         "type": "integer",
-                        "description": "Cantidad del producto solicitada.",
+                        "description": "Cantidad de unidades del producto en el carrito.",
                         "format": "int32",
-                        "example": 3
+                        "example": 2
                     }
                 },
-                "description": "Item del carrito de compras: asocia un producto y una cantidad a un usuario."
+                "description": "Contrato de API de un item del carrito de compras."
             },
-            "Venta": {
+            "VentaDTO": {
                 "required": [
                     "fecha",
-                    "usuario"
+                    "usuarioId"
                 ],
                 "type": "object",
                 "properties": {
@@ -1690,24 +1899,20 @@
                         "readOnly": true,
                         "example": 1
                     },
-                    "usuario": {
-                        "$ref": "#/components/schemas/Usuario"
+                    "usuarioId": {
+                        "type": "integer",
+                        "description": "Identificador del usuario (cajero) que registro la venta.",
+                        "format": "int64",
+                        "example": 1
                     },
                     "fecha": {
                         "type": "string",
                         "description": "Fecha y hora de la venta.",
                         "format": "date-time",
                         "example": "2026-07-06T15:45:00Z"
-                    },
-                    "detalles": {
-                        "type": "array",
-                        "description": "Detalle de productos, cantidades y precios de la venta.",
-                        "items": {
-                            "$ref": "#/components/schemas/DetalleVenta"
-                        }
                     }
                 },
-                "description": "Venta registrada en MiniMarket Plus, con su detalle de productos vendidos."
+                "description": "Contrato de API de una venta registrada en MiniMarket Plus."
             },
             "LoginRequest": {
                 "required": [

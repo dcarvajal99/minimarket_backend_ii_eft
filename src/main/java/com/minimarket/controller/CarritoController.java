@@ -1,6 +1,9 @@
 package com.minimarket.controller;
 
+import com.minimarket.dto.CarritoDTO;
 import com.minimarket.entity.Carrito;
+import com.minimarket.hateoas.CarritoModelAssembler;
+import com.minimarket.mapper.CarritoMapper;
 import com.minimarket.service.CarritoService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -9,13 +12,16 @@ import io.swagger.v3.oas.annotations.media.ExampleObject;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import org.springframework.beans.factory.annotation.Autowired;
+import jakarta.validation.Valid;
 import org.springframework.hateoas.CollectionModel;
 import org.springframework.hateoas.EntityModel;
+import org.springframework.hateoas.MediaTypes;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.net.URI;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -25,109 +31,108 @@ import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.methodOn;
 @RestController
 @RequestMapping("/api/carrito")
 @Tag(name = "Carrito", description = "Gestion del carrito de compras: productos y cantidades por usuario.")
+@SecurityRequirement(name = "autenticacionBearer")
 public class CarritoController {
 
-    @Autowired
-    private CarritoService carritoService;
+    private final CarritoService carritoService;
+    private final CarritoMapper carritoMapper;
+    private final CarritoModelAssembler assembler;
 
-    /**
-     * Envuelve un Carrito en un EntityModel agregando los enlaces HATEOAS:
-     * self (el propio item), coleccion (todos los items del carrito) y su
-     * subrecurso producto (solo si el item tiene un producto asociado). Estos
-     * enlaces permiten al cliente navegar la API sin conocer las rutas de antemano.
-     */
-    private EntityModel<Carrito> toModel(Carrito carrito) {
-        EntityModel<Carrito> modelo = EntityModel.of(carrito,
-                linkTo(methodOn(CarritoController.class).obtenerCarritoPorId(carrito.getId())).withSelfRel(),
-                linkTo(methodOn(CarritoController.class).listarCarrito()).withRel("carrito"));
-        // El enlace al producto solo se agrega si existe, para evitar NullPointerException.
-        if (carrito.getProducto() != null) {
-            modelo.add(linkTo(methodOn(com.minimarket.controller.ProductoController.class)
-                    .obtenerProductoPorId(carrito.getProducto().getId())).withRel("producto"));
-        }
-        return modelo;
+    public CarritoController(CarritoService carritoService,
+                             CarritoMapper carritoMapper,
+                             CarritoModelAssembler assembler) {
+        this.carritoService = carritoService;
+        this.carritoMapper = carritoMapper;
+        this.assembler = assembler;
     }
 
     @Operation(summary = "Listar carrito",
-            description = "Obtiene todos los items del carrito de compras de MiniMarket Plus, "
-                    + "cada uno con sus enlaces HATEOAS.")
+            description = "Obtiene la lista completa de items del carrito en formato HAL, cada uno "
+                    + "con sus enlaces HATEOAS.")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Lista de items del carrito obtenida correctamente",
-                    content = @Content(mediaType = "application/json",
-                            schema = @Schema(implementation = Carrito.class))),
+                    content = @Content(mediaType = MediaTypes.HAL_JSON_VALUE,
+                            schema = @Schema(implementation = CarritoDTO.class))),
             @ApiResponse(responseCode = "401", description = "No autenticado", content = @Content)
     })
-    @GetMapping
-    public CollectionModel<EntityModel<Carrito>> listarCarrito() {
-        List<EntityModel<Carrito>> items = carritoService.findAll().stream()
-                .map(this::toModel)
+    @GetMapping(produces = MediaTypes.HAL_JSON_VALUE)
+    public CollectionModel<EntityModel<CarritoDTO>> listarCarrito() {
+        List<EntityModel<CarritoDTO>> items = carritoService.findAll().stream()
+                .map(assembler::toModel)
                 .collect(Collectors.toList());
-        // La coleccion incluye su propio enlace self para poder autodescubrirse.
         return CollectionModel.of(items,
                 linkTo(methodOn(CarritoController.class).listarCarrito()).withSelfRel());
     }
 
     @Operation(summary = "Obtener item del carrito por ID",
-            description = "Devuelve la informacion detallada de un item del carrito segun su identificador, "
-                    + "con enlaces HATEOAS a si mismo, a la coleccion y a su producto.")
+            description = "Devuelve un item del carrito segun su identificador, en formato HAL, con "
+                    + "enlaces HATEOAS a si mismo, a la coleccion y a su producto.")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Item del carrito encontrado",
-                    content = @Content(mediaType = "application/json",
-                            schema = @Schema(implementation = Carrito.class))),
+                    content = @Content(mediaType = MediaTypes.HAL_JSON_VALUE,
+                            schema = @Schema(implementation = CarritoDTO.class))),
             @ApiResponse(responseCode = "404", description = "Item del carrito no encontrado", content = @Content),
             @ApiResponse(responseCode = "401", description = "No autenticado", content = @Content)
     })
-    @GetMapping("/{id}")
-    public ResponseEntity<EntityModel<Carrito>> obtenerCarritoPorId(
+    @GetMapping(value = "/{id}", produces = MediaTypes.HAL_JSON_VALUE)
+    public ResponseEntity<EntityModel<CarritoDTO>> obtenerCarritoPorId(
             @Parameter(description = "Identificador del item del carrito", example = "1", required = true)
             @PathVariable Long id) {
         Carrito carrito = carritoService.findById(id);
-        return (carrito != null) ? ResponseEntity.ok(toModel(carrito)) : ResponseEntity.notFound().build();
+        return (carrito != null)
+                ? ResponseEntity.ok(assembler.toModel(carrito))
+                : ResponseEntity.notFound().build();
     }
 
     @Operation(summary = "Agregar producto al carrito",
-            description = "Agrega un producto con su cantidad al carrito de compras de un usuario en MiniMarket Plus. "
-                    + "Devuelve el item creado con sus enlaces HATEOAS.")
+            description = "Agrega un producto con su cantidad al carrito de un usuario. Los datos se "
+                    + "validan desde el origen. Devuelve 201 Created con Location.")
     @ApiResponses({
-            @ApiResponse(responseCode = "200", description = "Producto agregado al carrito correctamente",
-                    content = @Content(mediaType = "application/json",
-                            schema = @Schema(implementation = Carrito.class))),
+            @ApiResponse(responseCode = "201", description = "Producto agregado al carrito correctamente",
+                    content = @Content(mediaType = MediaTypes.HAL_JSON_VALUE,
+                            schema = @Schema(implementation = CarritoDTO.class))),
+            @ApiResponse(responseCode = "400", description = "Datos de entrada invalidos", content = @Content),
             @ApiResponse(responseCode = "401", description = "No autenticado", content = @Content)
     })
-    @PostMapping
-    public EntityModel<Carrito> agregarProductoAlCarrito(
+    @PostMapping(produces = MediaTypes.HAL_JSON_VALUE)
+    public ResponseEntity<EntityModel<CarritoDTO>> agregarProductoAlCarrito(
             @io.swagger.v3.oas.annotations.parameters.RequestBody(
                     description = "Datos del producto a agregar al carrito",
                     content = @Content(examples = @ExampleObject(name = "Item de carrito nuevo",
                             value = """
                                     {
-                                      "usuario": { "id": 1 },
-                                      "producto": { "id": 1 },
+                                      "usuarioId": 4,
+                                      "productoId": 1,
                                       "cantidad": 3
                                     }""")))
-            @RequestBody Carrito carrito) {
-        return toModel(carritoService.save(carrito));
+            @Valid @RequestBody CarritoDTO carritoDTO) {
+        Carrito guardado = carritoService.save(carritoMapper.toEntity(carritoDTO));
+        EntityModel<CarritoDTO> modelo = assembler.toModel(guardado);
+        URI location = modelo.getRequiredLink("self").toUri();
+        return ResponseEntity.created(location).body(modelo);
     }
 
     @Operation(summary = "Actualizar item del carrito",
-            description = "Actualiza los datos de un item existente del carrito identificado por su ID. "
-                    + "Devuelve el item actualizado con sus enlaces HATEOAS.")
+            description = "Actualiza un item existente del carrito identificado por su ID. Los datos "
+                    + "se validan desde el origen.")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Item del carrito actualizado correctamente",
-                    content = @Content(mediaType = "application/json",
-                            schema = @Schema(implementation = Carrito.class))),
+                    content = @Content(mediaType = MediaTypes.HAL_JSON_VALUE,
+                            schema = @Schema(implementation = CarritoDTO.class))),
             @ApiResponse(responseCode = "404", description = "Item del carrito no encontrado", content = @Content),
+            @ApiResponse(responseCode = "400", description = "Datos de entrada invalidos", content = @Content),
             @ApiResponse(responseCode = "401", description = "No autenticado", content = @Content)
     })
-    @PutMapping("/{id}")
-    public ResponseEntity<EntityModel<Carrito>> actualizarCarrito(
+    @PutMapping(value = "/{id}", produces = MediaTypes.HAL_JSON_VALUE)
+    public ResponseEntity<EntityModel<CarritoDTO>> actualizarCarrito(
             @Parameter(description = "Identificador del item del carrito a actualizar", example = "1", required = true)
             @PathVariable Long id,
-            @RequestBody Carrito carrito) {
+            @Valid @RequestBody CarritoDTO carritoDTO) {
         Carrito existente = carritoService.findById(id);
         if (existente != null) {
+            Carrito carrito = carritoMapper.toEntity(carritoDTO);
             carrito.setId(id);
-            return ResponseEntity.ok(toModel(carritoService.save(carrito)));
+            return ResponseEntity.ok(assembler.toModel(carritoService.save(carrito)));
         }
         return ResponseEntity.notFound().build();
     }

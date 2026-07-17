@@ -9,14 +9,16 @@ import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /**
  * Pruebas de integracion que verifican que los endpoints incluyen los enlaces
- * HATEOAS (_links) en sus respuestas, y que la seguridad (HTTP Basic) protege
- * los recursos. Se apoya en los datos semilla cargados por DataLoader (producto
- * y categoria con id 1).
+ * HATEOAS (_links) en sus respuestas, que la respuesta se sirve en formato HAL
+ * (application/hal+json) sobre DTOs, y que la seguridad protege los recursos.
+ * Se apoya en los datos semilla cargados por DataLoader (producto y categoria
+ * con id 1).
  */
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -26,11 +28,13 @@ class HateoasIntegrationTest {
     private MockMvc mockMvc;
 
     @Test
-    @DisplayName("GET /api/productos/1 incluye los enlaces HATEOAS self, productos y categoria")
+    @DisplayName("GET /api/productos/1 responde HAL con enlaces self, productos y categoria")
     @WithMockUser(username = "admin", roles = {"ADMIN"})
     void obtenerProducto_incluyeEnlacesHateoas() throws Exception {
         mockMvc.perform(get("/api/productos/1"))
                 .andExpect(status().isOk())
+                .andExpect(content().contentTypeCompatibleWith("application/hal+json"))
+                .andExpect(jsonPath("$.categoriaId").exists())
                 .andExpect(jsonPath("$._links.self.href").exists())
                 .andExpect(jsonPath("$._links.productos.href").exists())
                 .andExpect(jsonPath("$._links.categoria.href").exists());
@@ -42,7 +46,8 @@ class HateoasIntegrationTest {
     void listarProductos_devuelveColeccionHal() throws Exception {
         mockMvc.perform(get("/api/productos"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$._embedded.productoList").exists())
+                .andExpect(content().contentTypeCompatibleWith("application/hal+json"))
+                .andExpect(jsonPath("$._embedded.productoDTOList").exists())
                 .andExpect(jsonPath("$._links.self.href").exists());
     }
 

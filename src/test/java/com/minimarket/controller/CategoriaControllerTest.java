@@ -1,27 +1,35 @@
 package com.minimarket.controller;
 
+import com.minimarket.dto.CategoriaDTO;
 import com.minimarket.entity.Categoria;
+import com.minimarket.mapper.CategoriaMapper;
 import com.minimarket.service.CategoriaService;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.mock.web.MockHttpServletRequest;
+import org.springframework.web.context.request.RequestContextHolder;
+import org.springframework.web.context.request.ServletRequestAttributes;
 
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
 /**
- * Pruebas unitarias del controlador de categorias. Se simula CategoriaService
- * con Mockito y se invocan directamente los metodos del controlador (sin levantar
- * el contexto Spring ni la seguridad) para verificar el ResponseEntity, el status
- * y ambas ramas de los if (encontrado / no encontrado).
+ * Pruebas unitarias del controlador de categorias (recurso simple, sin HATEOAS).
+ * Se simula CategoriaService con Mockito (devuelve entidades) y se instancia de
+ * verdad el CategoriaMapper que se pasa al constructor. El controlador convierte
+ * las entidades a DTO internamente, por lo que se verifica el DTO del resultado.
+ * El POST devuelve 201 Created. Como el POST construye el Location con
+ * ServletUriComponentsBuilder, en @BeforeEach se monta un contexto de request.
  */
 @ExtendWith(MockitoExtension.class)
 class CategoriaControllerTest {
@@ -29,24 +37,37 @@ class CategoriaControllerTest {
     @Mock
     private CategoriaService categoriaService;
 
-    @InjectMocks
     private CategoriaController categoriaController;
 
     private Categoria categoria;
+    private CategoriaDTO categoriaDTO;
 
     @BeforeEach
     void setUp() {
+        RequestContextHolder.setRequestAttributes(
+                new ServletRequestAttributes(new MockHttpServletRequest()));
+
+        categoriaController = new CategoriaController(categoriaService, new CategoriaMapper());
+
         categoria = new Categoria();
         categoria.setId(1L);
         categoria.setNombre("Bebidas");
+
+        categoriaDTO = new CategoriaDTO();
+        categoriaDTO.setNombre("Bebidas");
+    }
+
+    @AfterEach
+    void tearDown() {
+        RequestContextHolder.resetRequestAttributes();
     }
 
     @Test
-    @DisplayName("listarCategorias devuelve la lista entregada por el service")
+    @DisplayName("listarCategorias devuelve la lista de DTOs entregada por el service")
     void listarCategorias_devuelveLista() {
         when(categoriaService.findAll()).thenReturn(List.of(categoria));
 
-        List<Categoria> resultado = categoriaController.listarCategorias();
+        List<CategoriaDTO> resultado = categoriaController.listarCategorias();
 
         assertEquals(1, resultado.size());
         assertEquals("Bebidas", resultado.get(0).getNombre());
@@ -54,14 +75,15 @@ class CategoriaControllerTest {
     }
 
     @Test
-    @DisplayName("obtenerCategoriaPorId devuelve 200 OK con la categoria cuando existe")
+    @DisplayName("obtenerCategoriaPorId devuelve 200 OK con el DTO cuando existe")
     void obtenerCategoriaPorId_existente_devuelveOk() {
         when(categoriaService.findById(1L)).thenReturn(categoria);
 
-        ResponseEntity<Categoria> respuesta = categoriaController.obtenerCategoriaPorId(1L);
+        ResponseEntity<CategoriaDTO> respuesta = categoriaController.obtenerCategoriaPorId(1L);
 
         assertEquals(HttpStatus.OK, respuesta.getStatusCode());
-        assertEquals(categoria, respuesta.getBody());
+        assertNotNull(respuesta.getBody());
+        assertEquals("Bebidas", respuesta.getBody().getNombre());
     }
 
     @Test
@@ -69,47 +91,47 @@ class CategoriaControllerTest {
     void obtenerCategoriaPorId_inexistente_devuelve404() {
         when(categoriaService.findById(99L)).thenReturn(null);
 
-        ResponseEntity<Categoria> respuesta = categoriaController.obtenerCategoriaPorId(99L);
+        ResponseEntity<CategoriaDTO> respuesta = categoriaController.obtenerCategoriaPorId(99L);
 
         assertEquals(HttpStatus.NOT_FOUND, respuesta.getStatusCode());
         assertNull(respuesta.getBody());
     }
 
     @Test
-    @DisplayName("guardarCategoria delega en el service y devuelve la categoria creada")
-    void guardarCategoria_delega() {
-        when(categoriaService.save(categoria)).thenReturn(categoria);
+    @DisplayName("guardarCategoria devuelve 201 Created con el DTO creado y Location")
+    void guardarCategoria_devuelve201() {
+        when(categoriaService.save(any(Categoria.class))).thenReturn(categoria);
 
-        Categoria resultado = categoriaController.guardarCategoria(categoria);
+        ResponseEntity<CategoriaDTO> respuesta = categoriaController.guardarCategoria(categoriaDTO);
 
-        assertEquals(categoria, resultado);
-        verify(categoriaService).save(categoria);
+        assertEquals(HttpStatus.CREATED, respuesta.getStatusCode());
+        assertEquals(201, respuesta.getStatusCode().value());
+        assertNotNull(respuesta.getBody());
+        assertEquals("Bebidas", respuesta.getBody().getNombre());
+        assertNotNull(respuesta.getHeaders().getLocation());
+        verify(categoriaService).save(any(Categoria.class));
     }
 
     @Test
     @DisplayName("actualizarCategoria devuelve 200 OK cuando la categoria existe")
     void actualizarCategoria_existente_devuelveOk() {
-        Categoria cambios = new Categoria();
-        cambios.setNombre("Abarrotes");
         when(categoriaService.findById(1L)).thenReturn(categoria);
-        when(categoriaService.save(cambios)).thenReturn(cambios);
+        when(categoriaService.save(any(Categoria.class))).thenReturn(categoria);
 
-        ResponseEntity<Categoria> respuesta = categoriaController.actualizarCategoria(1L, cambios);
+        ResponseEntity<CategoriaDTO> respuesta = categoriaController.actualizarCategoria(1L, categoriaDTO);
 
         assertEquals(HttpStatus.OK, respuesta.getStatusCode());
-        assertEquals(1L, cambios.getId()); // el controlador fija el id en el cuerpo
-        assertEquals(cambios, respuesta.getBody());
-        verify(categoriaService).save(cambios);
+        assertNotNull(respuesta.getBody());
+        assertEquals("Bebidas", respuesta.getBody().getNombre());
+        verify(categoriaService).save(any(Categoria.class));
     }
 
     @Test
     @DisplayName("actualizarCategoria devuelve 404 cuando la categoria no existe")
     void actualizarCategoria_inexistente_devuelve404() {
-        Categoria cambios = new Categoria();
-        cambios.setNombre("Abarrotes");
         when(categoriaService.findById(99L)).thenReturn(null);
 
-        ResponseEntity<Categoria> respuesta = categoriaController.actualizarCategoria(99L, cambios);
+        ResponseEntity<CategoriaDTO> respuesta = categoriaController.actualizarCategoria(99L, categoriaDTO);
 
         assertEquals(HttpStatus.NOT_FOUND, respuesta.getStatusCode());
         verify(categoriaService, never()).save(any(Categoria.class));

@@ -94,11 +94,11 @@ enlaces HATEOAS (`self`, `producto`, `productos`).
 ./mvnw test
 ```
 
-Ejecuta **189 pruebas** (servicios y controladores con Mockito, entidades como POJO, seguridad
-JWT y HATEOAS con MockMvc, protección XSS y manejo global de errores). Tras la ejecución, el
-reporte de cobertura JaCoCo queda en `target/site/jacoco/index.html`. La cobertura total es del
-**96,7 %** de instrucciones (100 % en config, exception y seguridad; 98,7 % en servicios; 94,1 %
-en entidades; 93,4 % en controladores).
+Ejecuta **197 pruebas** (servicios y controladores con Mockito, entidades y DTOs como POJO,
+seguridad JWT y HATEOAS con MockMvc, protección XSS y manejo global de errores). Tras la
+ejecución, el reporte de cobertura JaCoCo queda en `target/site/jacoco/index.html`. La cobertura
+total es del **97,8 %** de instrucciones (100 % en config, exception, hateoas, controllers y
+seguridad; 98,7 % en servicios; ~94 % en dto, mapper y entidades).
 
 ## Estructura
 
